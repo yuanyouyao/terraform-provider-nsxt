@@ -41,10 +41,29 @@ resource "nsxt_policy_distributed_vlan_connection" "test" {
 }
 ```
 
+## Global Manager example
+
+Use `global_manager = true` with NSX 9.2 or later. Global Manager owns the connection under `/global-infra`.
+Use the connection's `path` in the project's `tgw_external_connections` list.
+
+```hcl
+resource "nsxt_policy_span" "east" {
+  display_name = "east"
+  sites        = ["/global-infra/sites/east"]
+}
+
+resource "nsxt_policy_distributed_vlan_connection" "east" {
+  display_name     = "east-vlan"
+  vlan_id          = 12
+  policy_span_path = nsxt_policy_span.east.path
+}
+```
+
 ## Argument Reference
 
 The following arguments are supported:
 
+* `policy_span_path` - (Optional) Policy span controlling the distribution of this connection. Requires Global Manager 9.2 or later.
 * `display_name` - (Required) Display name of the resource.
 * `description` - (Optional) Description of the resource.
 * `tag` - (Optional) A list of scope + tag pairs to associate with this resource.
